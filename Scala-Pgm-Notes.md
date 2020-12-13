@@ -1,7 +1,7 @@
 # Method Notations in Scala
 
 
-`
+```scala
 package lectures.part2oop
 
 /**
@@ -78,4 +78,4 @@ object MethodNotations extends App {
   println(mary(10))
 
 
-}`
+}```
