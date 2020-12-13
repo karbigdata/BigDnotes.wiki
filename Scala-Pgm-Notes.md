@@ -1,6 +1,6 @@
 # Method Notations in Scala
 
-![](C:\Users\apple\Pictures\Capture1)
+![Capture1](https://user-images.githubusercontent.com/65204048/102005441-dd008e80-3d3e-11eb-8d07-88cd64e416e1.PNG)
 ***
 
 
