@@ -1,5 +1,8 @@
 # Method Notations in Scala
 
+![](C:\Users\apple\Pictures\Capture1)
+***
+
 
 ```scala
 package lectures.part2oop
