@@ -191,4 +191,4 @@ object AbstractDataTypes extends App {
 }
 ```
 
-
+![image](https://user-images.githubusercontent.com/65204048/102743269-207d7d00-437d-11eb-8670-2b344059f028.png)
