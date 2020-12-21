@@ -81,4 +81,114 @@ object MethodNotations extends App {
   println(mary(10))
 
 
-}```
+}
+```
+
+
+# Scala Inheritance
+
+```scala
+package lectures.part2oop
+
+/**
+  * Created by Daniel.
+  */
+object Inheritance extends App {
+
+  // single class inheritance
+  sealed class Animal {
+    val creatureType = "wild"
+    def eat = println("nomnom")
+  }
+
+  class Cat extends Animal {
+    def crunch = {
+      eat
+      println("crunch crunch")
+    }
+  }
+
+  val cat = new Cat
+  cat.crunch
+
+
+  // constructors
+  class Person(name: String, age: Int) {
+    def this(name: String) = this(name, 0)
+  }
+  class Adult(name: String, age: Int, idCard: String) extends Person(name)
+
+  // overriding
+  class Dog(override val creatureType: String) extends Animal {
+//    override val creatureType = "domestic"
+    override def eat = {
+      super.eat
+      println("crunch, crunch")
+    }
+  }
+  val dog = new Dog("K9")
+  dog.eat
+  println(dog.creatureType)
+
+
+  // type substitution (broad: polymorphism)
+  val unknownAnimal: Animal = new Dog("K9")
+  unknownAnimal.eat
+
+  // overRIDING vs overLOADING
+
+  // super
+
+  // preventing overrides
+  // 1 - use final on member
+  // 2 - use final on the entire class
+  // 3 - seal the class = extend classes in THIS FILE, prevent extension in other files
+}
+```
+
+# Scala Abstraction
+
+```scala
+ package lectures.part2oop
+
+/**
+  * Created by Daniel.
+  */
+object AbstractDataTypes extends App {
+
+  // abstract
+  abstract class Animal {
+    val creatureType: String = "wild"
+    def eat: Unit
+  }
+
+  class Dog extends Animal {   //inheritance from Abstract class (Animal) 
+    override val creatureType: String = "Canine"    
+    def eat: Unit = println("crunch crunch")
+  }
+
+  // traits
+  trait Carnivore {
+    def eat(animal: Animal): Unit
+    val preferredMeal: String = "fresh meat"
+  }
+
+  trait ColdBlooded
+  class Crocodile extends Animal with Carnivore with ColdBlooded {
+    override val creatureType: String = "croc"
+    def eat: Unit = println("nomnomnom")
+    def eat(animal: Animal): Unit = println(s"I'm a croc and I'm eating ${animal.creatureType}")
+  }
+
+  val dog = new Dog
+  val croc = new Crocodile
+  croc.eat(dog)
+
+  // traits vs abstract classes
+  // 1 - traits do not have constructor parameters
+  // 2 - multiple traits may be  inherited by the same class
+  // 3 - traits = behavior, abstract class = "thing"
+}
+```
+
+
