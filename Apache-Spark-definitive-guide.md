@@ -60,5 +60,19 @@ location, whereas a Spark DataFrame can span thousands of computers.
 even if you have thousands of executors. If you have many partitions but only one executor,
 Spark will still have a parallelism of only one because there is only one computation resource.
 
+# Narrow Vs Wide Transformations 
+Transformations consisting of narrow dependencies (we’ll call them narrow transformations) are
+those for which each input partition will contribute to only one output partition. 
 
+
+![image](https://user-images.githubusercontent.com/65204048/103071333-63438d00-45e9-11eb-8977-da13bc0712ed.png)
+
+A wide dependency (or wide transformation) style transformation will have input partitions
+contributing to many output partitions. You will often hear this referred to as a shuffle whereby
+Spark will exchange partitions across the cluster. With narrow transformations, Spark will
+automatically perform an operation called pipelining, meaning that if we specify multiple filters
+on DataFrames, they’ll all be performed in-memory. The same cannot be said for shuffles. When
+we perform a shuffle, Spark writes the results to disk. Wide transformations are illustrated in
+
+![image](https://user-images.githubusercontent.com/65204048/103071372-75253000-45e9-11eb-8ddf-7e6d514c3021.png)
 
