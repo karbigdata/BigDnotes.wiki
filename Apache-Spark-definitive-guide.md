@@ -76,3 +76,144 @@ we perform a shuffle, Spark writes the results to disk. Wide transformations are
 
 ![image](https://user-images.githubusercontent.com/65204048/103071372-75253000-45e9-11eb-8ddf-7e6d514c3021.png)
 
+n. By default, when we perform a shuffle, Spark
+outputs 200 shuffle partitions. Let’s set this value to 5 to reduce the number of the output
+partitions from the shuffle:
+spark.conf.set("spark.sql.shuffle.partitions", "5")
+flightData2015.sort("count").take(2)
+
+
+ With Spark SQL, you can register any DataFrame as a table or
+
+view (a temporary table) and query it using pure SQL. There is no performance difference
+between writing SQL queries or writing DataFrame code, they both “compile” to the same
+underlying plan that we specify in DataFrame code.
+
+You can make any DataFrame into a table or view with one simple method call:
+```scala
+flightData2015.createOrReplaceTempView("flight_data_2015")
+// in Scala
+val sqlWay = spark.sql("""
+SELECT DEST_COUNTRY_NAME, count(1)
+FROM flight_data_2015
+GROUP BY DEST_COUNTRY_NAME
+""")
+val dataFrameWay = flightData2015
+.groupBy('DEST_COUNTRY_NAME)
+.count()
+sqlWay.explain
+dataFrameWay.explain
+# in Python
+sqlWay = spark.sql("""
+SELECT DEST_COUNTRY_NAME, count(1)
+FROM flight_data_2015
+GROUP BY DEST_COUNTRY_NAME
+""")
+dataFrameWay = flightData2015\
+.groupBy("DEST_COUNTRY_NAME")\
+.count()
+sqlWay.explain()
+dataFrameWay.explain()
+```
+```scala
+We will use the max function, to establish the maximum number of flights to and from any
+given location. This just scans each value in the relevant column in the DataFrame and checks
+whether it’s greater than the previous values that have been seen. This is a transformation,
+because we are effectively filtering down to one row. Let’s see what that looks like:
+spark.sql("SELECT max(count) from flight_data_2015").take(1)
+// in Scala
+import org.apache.spark.sql.functions.max
+flightData2015.select(max("count")).take(1)
+# in Python
+from pyspark.sql.functions import max
+flightData2015.select(max("count")).take(1)
+Great, that’s a simple example that gives a result of 370,002. Let’s perform something a bit more
+complicated and find the top five destination countries in the data. This is our first multi-
+transformation query, so we’ll take it step by step. Let’s begin with a fairly straightforward SQL
+aggregation:
+// in Scala
+val maxSql = spark.sql("""
+SELECT DEST_COUNTRY_NAME, sum(count) as destination_total
+FROM flight_data_2015
+GROUP BY DEST_COUNTRY_NAME
+ORDER BY sum(count) DESC
+LIMIT 5
+""")
+maxSql.show()
+# in Python
+maxSql = spark.sql("""
+SELECT DEST_COUNTRY_NAME, sum(count) as destination_total
+FROM flight_data_2015
+GROUP BY DEST_COUNTRY_NAME
+ORDER BY sum(count) DESC
+LIMIT 5
+""")
+maxSql.show()
++-----------------+-----------------+
+|DEST_COUNTRY_NAME|destination_total|
++-----------------+-----------------+
+|
+ United States|
+ 411352|
+|
+ Canada|
+ 8399|
+|
+ Mexico|
+ 7140|
+|
+ United Kingdom|
+ 2025|
+|
+ Japan|
+ 1548|
++-----------------+-----------------+
+Now, let’s move to the DataFrame syntax that is semantically similar but slightly different in
+implementation and ordering. But, as we mentioned, the underlying plans for both of them are
+the same. Let’s run the queries and see their results as a sanity check:
+// in Scala
+import org.apache.spark.sql.functions.desc
+flightData2015
+.groupBy("DEST_COUNTRY_NAME")
+.sum("count")
+.withColumnRenamed("sum(count)",.sort(desc("destination_total"))
+.limit(5)
+.show()
+"destination_total")
+# in Python
+from pyspark.sql.functions import desc
+flightData2015\
+.groupBy("DEST_COUNTRY_NAME")\
+.sum("count")\
+.withColumnRenamed("sum(count)", "destination_total")\
+.sort(desc("destination_total"))\
+.limit(5)\
+.show()
++-----------------+-----------------+
+|DEST_COUNTRY_NAME|destination_total|
++-----------------+-----------------+
+|
+ United States|
+ 411352|
+|
+ Canada|
+ 8399|
+|
+ Mexico|
+ 7140|
+|
+ United Kingdom|
+ 2025|
+|
+ Japan|
+ 1548|
++-----------------+-----------------+
+Now there are seven steps that take us all the way back to the source data. You can see this in the
+explain plan on those DataFrames. Figure 2-10 shows the set of steps that we perform in “code.”
+The true execution plan (the one visible in explain) will differ from that shown in Figure 2-10
+because of optimizations in the physical execution; however, the llustration is as good of a
+starting point as any. This execution plan is a directed acyclic graph (DAG) of transformations,
+each resulting in a new immutable DataFrame, on which we call an action to generate a result.
+```
+
+![image](https://user-images.githubusercontent.com/65204048/103121242-55e9d980-46a1-11eb-8056-dede5f3b987e.png)
